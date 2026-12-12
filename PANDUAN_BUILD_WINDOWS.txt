@@ -1,0 +1,27 @@
+PANDUAN MEMBUAT FILE EXE WINDOWS - RAPOR SMP AFGO
+
+TARGET:
+- dist\\RAPOR_SMP_AFGO.exe : aplikasi mandiri, Python dan library sudah dibundel.
+- Output_Installer\\Setup_RAPOR_SMP_AFGO.exe : wizard installer Windows.
+
+CARA PALING MUDAH MELALUI GITHUB ACTIONS (build dilakukan di Windows):
+1. Buat repository GitHub baru dan upload seluruh isi folder rapor_smp_afgo.
+2. Pastikan file .github/workflows/build-windows.yml ikut ter-upload.
+3. Buka tab Actions pada repository.
+4. Pilih workflow "Build RAPOR SMP AFGO for Windows".
+5. Klik Run workflow, lalu tunggu sampai selesai.
+6. Buka hasil workflow dan unduh artifact RAPOR-SMP-AFGO-WINDOWS.
+7. Di dalam artifact tersedia EXE aplikasi dan Setup installer.
+
+CARA BUILD DI PC WINDOWS:
+1. Pasang Python 3.11 (hanya diperlukan di PC pembuat/build).
+2. Ekstrak ZIP ini.
+3. Jalankan 2_BUILD_SETUP_EXE.bat.
+4. Hasil aplikasi berada di folder dist.
+
+CATATAN:
+- Komputer pengguna akhir tidak perlu memasang Python.
+- Untuk installer wizard, Inno Setup diperlukan pada proses build.
+- Build Windows harus dilakukan pada Windows runner/PC Windows.
+- Data aplikasi tersimpan di %LOCALAPPDATA%\\RAPOR_SMP_AFGO.
+- Simpan backup data secara berkala melalui menu Backup & Pulihkan.

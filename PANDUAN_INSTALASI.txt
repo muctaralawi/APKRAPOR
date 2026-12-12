@@ -1,0 +1,29 @@
+===================================================================
+PANDUAN INSTALASI & PENGGUNAAN APLIKASI DESKTOP "RAPOR SMP AFGO"
+===================================================================
+
+CARA 1: INSTALASI OTOMATIS 1-KLIK DI LAPTOP WINDOWS (PALING MUDAH)
+1. Ekstrak seluruh isi file ZIP ini ke folder permanen di laptop Anda
+   (misalnya: C:\RAPOR_SMP_AFGO atau D:\RAPOR_SMP_AFGO).
+2. Klik ganda file: 1_INSTALL_DAN_BUAT_SHORTCUT.bat
+3. Tunggu proses instalasi selesai. Ikon "RAPOR SMP AFGO" akan otomatis
+   muncul di Desktop dan Start Menu Windows Anda, dan aplikasi langsung terbuka.
+4. Untuk membuka aplikasi di hari berikutnya, cukup klik ganda ikon
+   "RAPOR SMP AFGO" di Desktop.
+
+CARA 2: MEMBUAT FILE SETUP_RAPOR_SMP_AFGO.EXE STANDALONE (UNTUK DISTRIBUSI)
+1. Jalankan file: 2_BUILD_SETUP_EXE.bat
+   Ini akan menghasilkan aplikasi mandiri dist\RAPOR_SMP_AFGO.exe yang tidak
+   membutuhkan Python di laptop tujuan.
+2. (Opsional) Jika ingin membungkusnya menjadi wizard Next -> Next -> Finish,
+   buka file installer_afgo.iss menggunakan aplikasi Inno Setup Compiler
+   lalu klik Compile -> hasilnya adalah Output_Installer\Setup_RAPOR_SMP_AFGO.exe.
+
+FITUR BACKUP & PULIHKAN:
+- Buka menu "15. Backup & Pulihkan" di dalam aplikasi.
+- Klik "Download File Backup (.ZIP)" untuk menyimpan seluruh database
+  dan logo sekolah ke Flashdisk/Drive.
+- Gunakan "Pulihkan Data (Restore)" jika pindah laptop atau ingin mengembalikan
+  data dari arsip backup .ZIP (sistem otomatis membuat salinan pengaman sebelum
+  menimpa data lama).
+===================================================================
