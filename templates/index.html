@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAPOR SMP AFGO - Sistem Laporan Hasil Belajar</title>
+<style>
+:root {
+  --primary: #1e3a5f;
+  --primary-light: #2b548a;
+  --accent: #d4af37;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+/* Sidebar */
+.sidebar { width: 265px; background: var(--primary); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+.brand { padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; gap: 10px; }
+.brand-badge { width: 38px; height: 38px; border-radius: 8px; background: var(--accent); color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+.brand p { font-size: 11px; color: #cbd5e1; }
+.nav-list { flex: 1; overflow-y: auto; padding: 10px 8px; }
+.nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; padding: 10px 10px 4px; font-weight: 700; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 7px; cursor: pointer; font-size: 13px; color: #e2e8f0; transition: 0.15s; margin-bottom: 2px; }
+.nav-item:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.nav-item.active { background: var(--accent); color: var(--primary); font-weight: 700; }
+
+/* Main Content */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { height: 54px; background: var(--card); border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+.topbar h2 { font-size: 17px; color: var(--primary); }
+.content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.card-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 12px; font-weight: 600; color: #334155; }
+input[type="text"], input[type="number"], input[type="file"], select, textarea {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30,58,95,0.15); }
+textarea { resize: vertical; min-height: 64px; }
+
+.btn { padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; text-decoration: none; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { opacity: 0.92; }
+.btn-warning { background: var(--warning); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
+.btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+.btn-outline:hover { background: #f8fafc; }
+
+.import-bar { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.import-bar span { font-size: 12.5px; color: #334155; font-weight: 600; }
+.import-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: middle; }
+th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
+tr:nth-child(even) td { background: #fafbfc; }
+
+.stat-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; border-left: 4px solid var(--primary); }
+.stat-box .num { font-size: 24px; font-weight: 800; color: var(--primary); }
+.stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.progress-wrap { background: #e2e8f0; border-radius: 999px; height: 22px; overflow: hidden; margin: 10px 0; }
+.progress-fill { background: linear-gradient(90deg, var(--primary), #16a34a); height: 100%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: width 0.35s; }
+
+.alert-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #fed7aa; background: #fffbeb; border-radius: 7px; margin-bottom: 8px; font-size: 13px; }
+.badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e0e7ff; color: var(--primary); }
+
+.check-grid { display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 0; }
+.check-grid label { display: flex; align-items: center; gap: 5px; font-weight: 500; cursor: pointer; }
+
+.toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 13px; z-index: 9999; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-badge">AF</div>
+    <div>
+      <h1>RAPOR SMP AFGO</h1>
+      <p>Sistem Laporan Hasil Belajar</p>
+    </div>
+  </div>
+  <div class="nav-list">
+    <div class="nav-group">Utama</div>
+    <div class="nav-item active" onclick="showSec('dashboard', this)">Dashboard & Progres</div>
+
+    <div class="nav-group">Master Data</div>
+    <div class="nav-item" onclick="showSec('sekolah', this)">1. Data Sekolah</div>
+    <div class="nav-item" onclick="showSec('guru', this)">2. Data Guru</div>
+    <div class="nav-item" onclick="showSec('siswa', this)">3. Data Siswa</div>
+    <div class="nav-item" onclick="showSec('mapel', this)">4. Pengampu Mapel</div>
+    <div class="nav-item" onclick="showSec('ekskul', this)">5. Ekstrakurikuler</div>
+    <div class="nav-item" onclick="showSec('kokurikuler', this)">6. Kokurikuler</div>
+
+    <div class="nav-group">Perencanaan & Penilaian</div>
+    <div class="nav-item" onclick="showSec('cp_atp', this)">7. CP & ATP (Per Bab)</div>
+    <div class="nav-item" onclick="showSec('kktp', this)">8. Input KKTP (1-100)</div>
+    <div class="nav-item" onclick="showSec('nilai_harian', this)">9. Nilai Harian</div>
+    <div class="nav-item" onclick="showSec('nilai_ekskul', this)">10. Nilai Ekstrakurikuler</div>
+    <div class="nav-item" onclick="showSec('nilai_koku', this)">11. Nilai Kokurikuler</div>
+    <div class="nav-item" onclick="showSec('nilai_sumatif', this)">12. Nilai Sumatif</div>
+    <div class="nav-item" onclick="showSec('absensi', this)">13. Input Absensi</div>
+
+    <div class="nav-group">Laporan & Pemeliharaan</div>
+    <div class="nav-item" onclick="showSec('cetak', this)">14. Cetak Rapor & DKN</div>
+    <div class="nav-item" onclick="showSec('backup', this)">15. Backup & Pulihkan</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard Progres & Kelengkapan Data</h2>
+    <span style="font-size:12px; color:var(--muted);">Mode Aplikasi Desktop Offline</span>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div id="sec-dashboard" class="section active">
+      <div class="card">
+        <div class="card-title">Progres Kesiapan Penerbitan Rapor <span id="prog-label" class="badge">0%</span></div>
+        <div class="progress-wrap"><div id="prog-bar" class="progress-fill" style="width:0%">0%</div></div>
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="stat-box"><div class="num" id="st-guru">0</div><div class="lbl">Total Guru</div></div>
+          <div class="stat-box"><div class="num" id="st-siswa">0</div><div class="lbl">Total Siswa</div></div>
+          <div class="stat-box"><div class="num" id="st-mapel">0</div><div class="lbl">Pengampu Mapel</div></div>
+          <div class="stat-box"><div class="num" id="st-cp">0</div><div class="lbl">CP & ATP Terdaftar</div></div>
+          <div class="stat-box"><div class="num" id="st-ekskul">0</div><div class="lbl">Ekstrakurikuler</div></div>
+          <div class="stat-box"><div class="num" id="st-koku">0</div><div class="lbl">Kokurikuler</div></div>
+          <div class="stat-box"><div class="num" id="st-nh">0</div><div class="lbl">Entri Nilai Harian</div></div>
+          <div class="stat-box"><div class="num" id="st-ns">0</div><div class="lbl">Rekap Nilai Sumatif</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Daftar Hal yang Belum Lengkap / Perlu Diisi</div>
+        <div id="belum-lengkap-list">Memuat status...</div>
+      </div>
+    </div>
+
+    <!-- 1. DATA SEKOLAH -->
+    <div id="sec-sekolah" class="section">
+      <div class="card">
+        <div class="card-title">Identitas & Profil Sekolah</div>
+        <form id="form-sekolah" onsubmit="saveSekolah(event)">
+          <div class="grid-2">
+            <div class="form-group"><label>Nama Sekolah</label><input type="text" name="nama_sekolah" id="sek-nama" required></div>
+            <div class="form-group"><label>Logo Sekolah (PNG/JPG)</label><input type="file" name="logo" accept="image/*"></div>
+            <div class="form-group"><label>NPSN</label><input type="text" name="npsn" id="sek-npsn"></div>
+            <div class="form-group"><label>NSS</label><input type="text" name="nss" id="sek-nss"></div>
+            <div class="form-group"><label>Status Akreditasi</label><input type="text" name="akreditasi" id="sek-akreditasi"></div>
+            <div class="form-group"><label>Tahun Pelajaran</label><input type="text" name="tahun_pelajaran" id="sek-tp" placeholder="2025/2026"></div>
+            <div class="form-group"><label>Website</label><input type="text" name="website" id="sek-web"></div>
+            <div class="form-group"><label>No. Telp</label><input type="text" name="no_telp" id="sek-telp"></div>
+            <div class="form-group"><label>Kota / Kabupaten (Titimangsa Rapor)</label><input type="text" name="kota" id="sek-kota"></div>
+            <div class="form-group"><label>Tanggal Rapor</label><input type="text" name="tanggal_rapor" id="sek-tgl" placeholder="20 Juni 2026"></div>
+          </div>
+          <div class="form-group" style="margin-top:12px;"><label>Alamat Lengkap Sekolah</label><textarea name="alamat" id="sek-alamat"></textarea></div>
+          <div style="margin-top:14px; display:flex; align-items:center; gap:16px;">
+            <button type="submit" class="btn btn-primary">Simpan Data Sekolah</button>
+            <img id="sek-logo-preview" src="" alt="" style="height:48px; display:none; border-radius:6px; border:1px solid #cbd5e1;">
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. DATA GURU -->
+    <div id="sec-guru" class="section">
+      <div class="import-bar">
+        <span>Impor Massal Data Guru dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/guru" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-guru" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('guru', 'imp-guru', loadGuru)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Data Guru (Bisa Lebih dari 1 Jabatan)</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Nama Guru & Gelar</label><input type="text" id="g-nama" placeholder="Anisa Rosalina, S.Psi"></div>
+          <div class="form-group"><label>NIP</label><input type="text" id="g-nip" value="-"></div>
+          <div class="form-group"><label>NUPTK</label><input type="text" id="g-nuptk" value="-"></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Jabatan (Centang boleh lebih dari 1)</label>
+            <div class="check-grid">
+              <label><input type="checkbox" class="g-jab" value="Kepala Sekolah"> Kepala Sekolah</label>
+              <label><input type="checkbox" class="g-jab" value="Wali Kelas"> Wali Kelas</label>
+              <label><input type="checkbox" class="g-jab" value="Guru Mapel" checked> Guru Mapel</label>
+              <label><input type="checkbox" class="g-jab" value="Pembina Ekskul"> Pembina Ekskul</label>
+              <label><input type="checkbox" class="g-jab" value="Guru BK"> Guru BK</label>
+            </div>
+          </div>
+          <div class="form-group"><label>Jika Wali Kelas, Wali Kelas Berapa? (Contoh: VII atau VII-A)</label><input type="text" id="g-walikelas" placeholder="Kosongkan jika bukan Wali Kelas"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addGuru()">Simpan Data Guru</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Guru Terdaftar</div>
+        <table><thead><tr><th>No</th><th>Nama Guru</th><th>Jabatan</th><th>Wali Kelas</th><th>NIP</th><th>NUPTK</th><th>Aksi</th></tr></thead><tbody id="tbl-guru"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 3. DATA SISWA -->
+    <div id="sec-siswa" class="section">
+      <div class="import-bar">
+        <span>Impor Massal Data Siswa dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/siswa" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-siswa" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('siswa', 'imp-siswa', loadSiswa)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Data Siswa</div>
+        <div class="grid-4">
+          <div class="form-group"><label>Nama Siswa</label><input type="text" id="s-nama"></div>
+          <div class="form-group"><label>NIS</label><input type="text" id="s-nis"></div>
+          <div class="form-group"><label>NISN</label><input type="text" id="s-nisn"></div>
+          <div class="form-group"><label>Kelas (Contoh: VII)</label><input type="text" id="s-kelas" placeholder="VII"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addSiswa()">Simpan Data Siswa</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Siswa</div>
+        <table><thead><tr><th>No</th><th>Nama Siswa</th><th>NIS</th><th>NISN</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody id="tbl-siswa"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 4. PENGAMPU MAPEL -->
+    <div id="sec-mapel" class="section">
+      <div class="import-bar">
+        <span>Impor Pengampu Mata Pelajaran dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/mapel" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-mapel" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('mapel', 'imp-mapel', loadMapel)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Pengampu Mata Pelajaran</div>
+        <div class="grid-4">
+          <div class="form-group"><label>Nama Mata Pelajaran</label><input type="text" id="m-nama" placeholder="Matematika"></div>
+          <div class="form-group"><label>Kelas</label><input type="text" id="m-kelas" placeholder="VII"></div>
+          <div class="form-group"><label>Pengampu Mata Pelajaran (Dari Data Guru)</label><select id="m-guru"></select></div>
+          <div class="form-group"><label>Jumlah Jam / Minggu</label><input type="number" id="m-jam" value="4" min="1"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addMapel()">Simpan Pengampu Mapel</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Pengampu Mata Pelajaran</div>
+        <table><thead><tr><th>No</th><th>Mata Pelajaran</th><th>Kelas</th><th>Guru Pengampu</th><th>Jam/Minggu</th><th>Aksi</th></tr></thead><tbody id="tbl-mapel"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 5. EKSTRAKURIKULER -->
+    <div id="sec-ekskul" class="section">
+      <div class="card">
+        <div class="card-title">Input Kegiatan Ekstrakurikuler</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Nama Ekstrakurikuler</label><input type="text" id="e-nama" placeholder="Pramuka"></div>
+          <div class="form-group"><label>Pembina</label><input type="text" id="e-pembina"></div>
+          <div class="form-group"><label>Kegiatan Ekstrakurikuler</label><input type="text" id="e-kegiatan" placeholder="Latihan rutin kepramukaan & kepemimpinan"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addEkskul()">Simpan Ekstrakurikuler</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Ekstrakurikuler</div>
+        <table><thead><tr><th>No</th><th>Nama Ekstrakurikuler</th><th>Pembina</th><th>Kegiatan</th><th>Aksi</th></tr></thead><tbody id="tbl-ekskul"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 6. KOKURIKULER -->
+    <div id="sec-kokurikuler" class="section">
+      <div class="import-bar">
+        <span>Impor Kegiatan & Dimensi Kokurikuler dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/kokurikuler" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-koku" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('kokurikuler', 'imp-koku', loadKokurikuler)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Kegiatan Kokurikuler (Dapat Input > 1 Dimensi per Mapel)</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Bidang Mata Pelajaran</label><select id="k-mapel" onchange="syncKokuGuru()"></select></div>
+          <div class="form-group"><label>Guru Pengampu (Otomatis)</label><input type="text" id="k-guru" readonly></div>
+          <div class="form-group"><label>Kegiatan Kokurikuler</label><input type="text" id="k-kegiatan" placeholder="Proyek Penguatan Profil Pelajar"></div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label>Dimensi Kokurikuler (Pisahkan dengan tanda | jika lebih dari 1 dimensi)</label>
+          <input type="text" id="k-dimensi" placeholder="Beriman & Bertakwa | Gotong Royong | Bernalar Kritis">
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addKokurikuler()">Simpan Kokurikuler</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Kegiatan Kokurikuler</div>
+        <table><thead><tr><th>No</th><th>Bidang Mapel</th><th>Guru Pengampu</th><th>Kegiatan</th><th>Dimensi Kokurikuler</th><th>Aksi</th></tr></thead><tbody id="tbl-koku"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 7. CP & ATP -->
+    <div id="sec-cp_atp" class="section">
+      <div class="import-bar">
+        <span>Impor CP & ATP dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/cp_atp" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-cp" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('cp_atp', 'imp-cp', loadCpAtp)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Capaian Pembelajaran (CP) & Alur Tujuan Pembelajaran (ATP) Per Bab</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Nama Mata Pelajaran</label><select id="cp-mapel" onchange="syncCpGuru()"></select></div>
+          <div class="form-group"><label>Nama Guru (Otomatis)</label><input type="text" id="cp-guru" readonly></div>
+          <div class="form-group"><label>Bab / Lingkup Materi</label><input type="text" id="cp-bab" placeholder="Bab 1"></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-group"><label>Capaian Pembelajaran (CP)</label><textarea id="cp-text" placeholder="Tuliskan CP untuk Bab ini..."></textarea></div>
+          <div class="form-group"><label>Alur Tujuan Pembelajaran (ATP)</label><textarea id="cp-atp-text" placeholder="Tuliskan ATP untuk Bab ini..."></textarea></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addCpAtp()">Tambah CP & ATP</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar CP & ATP Terdaftar</div>
+        <table><thead><tr><th>No</th><th>Mapel (Kelas)</th><th>Guru</th><th>Bab</th><th>Capaian Pembelajaran</th><th>Alur Tujuan Pembelajaran</th><th>KKTP</th><th>Aksi</th></tr></thead><tbody id="tbl-cp"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 8. KKTP -->
+    <div id="sec-kktp" class="section">
+      <div class="import-bar">
+        <span>Impor Nilai KKTP (1-100) dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/kktp" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-kktp" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('kktp', 'imp-kktp', loadKktp)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pengaturan KKTP (Rentang 1 - 100) Sesuai CP & ATP</div>
+        <table><thead><tr><th>No</th><th>Mata Pelajaran (Kelas)</th><th>Bab</th><th>Capaian Pembelajaran</th><th>ATP</th><th>KKTP (1-100)</th><th>Simpan</th></tr></thead><tbody id="tbl-kktp"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 9. NILAI HARIAN -->
+    <div id="sec-nilai_harian" class="section">
+      <div class="import-bar">
+        <span>Impor Nilai Harian dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/nilai_harian" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-nh" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('nilai_harian', 'imp-nh', loadNilaiHarian)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Nilai Harian (1 CP Bisa Input Lebih dari 1 Nilai Harian)</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Pilih Mata Pelajaran</label><select id="nh-mapel" onchange="onNhMapelChange()"></select></div>
+          <div class="form-group"><label>Guru Pengampu (Otomatis)</label><input type="text" id="nh-guru" readonly></div>
+          <div class="form-group"><label>Pilih Bab / CP</label><select id="nh-cp"></select></div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="form-group"><label>Pilih Siswa</label><select id="nh-siswa"></select></div>
+          <div class="form-group"><label>Keterangan Nilai (Misal: NH 1, NH 2, Tugas 1)</label><input type="text" id="nh-ket" value="NH 1"></div>
+          <div class="form-group"><label>Nilai Harian (1 - 100)</label><input type="number" id="nh-val" min="0" max="100" step="0.1"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addNilaiHarian()">Simpan Nilai Harian</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Rekap Otomatis Rata-Rata Nilai Harian Siswa</div>
+          <table><thead><tr><th>Nama Siswa</th><th>Jumlah Nilai</th><th>Rata-Rata NH</th></tr></thead><tbody id="tbl-nh-avg"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-title">Rincian Entri Nilai Harian</div>
+          <table><thead><tr><th>Siswa</th><th>Bab</th><th>Ket</th><th>Nilai</th><th>Aksi</th></tr></thead><tbody id="tbl-nh"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. NILAI EKSTRAKURIKULER -->
+    <div id="sec-nilai_ekskul" class="section">
+      <div class="import-bar">
+        <span>Impor Nilai Ekstrakurikuler dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/nilai_ekskul" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-nek" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('nilai_ekskul', 'imp-nek', loadNilaiEkskul)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Input Nilai Ekstrakurikuler</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Nama Siswa</label><select id="nek-siswa"></select></div>
+          <div class="form-group"><label>Ekstrakurikuler</label><select id="nek-ekskul"></select></div>
+          <div class="form-group"><label>Nilai / Predikat</label><input type="text" id="nek-nilai" value="Sangat Baik"></div>
+        </div>
+        <div class="form-group" style="margin-top:10px;"><label>Deskripsi Capaian Ekstrakurikuler</label><textarea id="nek-desk" placeholder="Peserta didik sangat aktif dalam mengikuti kegiatan..."></textarea></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addNilaiEkskul()">Simpan Nilai Ekstrakurikuler</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Nilai Ekstrakurikuler</div>
+        <table><thead><tr><th>No</th><th>Siswa</th><th>Ekstrakurikuler</th><th>Nilai</th><th>Deskripsi</th><th>Aksi</th></tr></thead><tbody id="tbl-nek"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 11. NILAI KOKURIKULER -->
+    <div id="sec-nilai_koku" class="section">
+      <div class="card">
+        <div class="card-title">Input Nilai Kokurikuler</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Bidang Mata Pelajaran</label><select id="nk-koku" onchange="onNkKokuChange()"></select></div>
+          <div class="form-group"><label>Guru Pengampu (Otomatis)</label><input type="text" id="nk-guru" readonly></div>
+          <div class="form-group"><label>Dimensi Penilaian Kokurikuler</label><select id="nk-dimensi"></select></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-group"><label>Nama Siswa</label><select id="nk-siswa"></select></div>
+          <div class="form-group"><label>Capaian / Predikat</label><input type="text" id="nk-nilai" value="Berkembang Sesuai Harapan"></div>
+        </div>
+        <div class="form-group" style="margin-top:10px;"><label>Deskripsi Capaian Kokurikuler</label><textarea id="nk-desk" placeholder="Ananda menunjukkan kolaborasi dan nalar kritis yang baik..."></textarea></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addNilaiKoku()">Simpan Nilai Kokurikuler</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar Nilai Kokurikuler</div>
+        <table><thead><tr><th>No</th><th>Siswa</th><th>Bidang Mapel</th><th>Dimensi</th><th>Predikat</th><th>Deskripsi</th><th>Aksi</th></tr></thead><tbody id="tbl-nk"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 12. NILAI SUMATIF -->
+    <div id="sec-nilai_sumatif" class="section">
+      <div class="import-bar">
+        <span>Impor Nilai Penilaian Sumatif dari Excel:</span>
+        <div class="import-actions">
+          <a href="/api/template/nilai_sumatif" class="btn btn-outline">Download Format Excel</a>
+          <input type="file" id="imp-ns" accept=".xlsx">
+          <button class="btn btn-success" onclick="uploadImport('nilai_sumatif', 'imp-ns', loadSumatifGrid)">Impor Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Input Nilai Penilaian Sumatif (Rentang 1 - 100)</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="ns-mapel" onchange="loadSumatifGrid()" style="min-width:250px;"></select>
+            <button class="btn btn-primary" onclick="saveSumatifGrid()">Simpan Semua Nilai Sumatif</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th>NIS</th><th>Nama Siswa</th><th>Rata NH</th>
+              <th>STS Ganjil</th><th>SAS Ganjil</th><th>STS Genap</th><th>SAS Genap</th><th>SAT</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-ns"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 13. ABSENSI -->
+    <div id="sec-absensi" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>Input Kehadiran / Absensi & Keputusan Kenaikan Kelas</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="abs-kelas" onchange="loadAbsensiGrid()"><option value="">Semua Kelas</option></select>
+            <button class="btn btn-primary" onclick="saveAbsensiGrid()">Simpan Semua Absensi</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>No</th><th>Nama Siswa</th><th>Kelas</th><th>Total Hadir</th><th>Total Ijin</th><th>Total Sakit</th><th>Tanpa Keterangan</th><th>Keputusan Semester Genap / SAT</th></tr>
+          </thead>
+          <tbody id="tbl-abs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 14. CETAK RAPOR & DKN -->
+    <div id="sec-cetak" class="section">
+      <div class="card">
+        <div class="card-title">Pengaturan Periode & Ukuran Kertas Cetak</div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Pilih Jenis Penilaian Sumatif</label>
+            <select id="exp-sumatif">
+              <option value="sts_ganjil">Sumatif Tengah Semester Ganjil</option>
+              <option value="sas_ganjil">Sumatif Akhir Semester Ganjil</option>
+              <option value="sts_genap">Sumatif Tengah Semester Genap</option>
+              <option value="sas_genap" selected>Sumatif Akhir Semester Genap</option>
+              <option value="sat">Sumatif Akhir Tahun</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pilih Ukuran Kertas</label>
+            <select id="exp-paper">
+              <option value="A4" selected>Kertas A4 (210 x 297 mm)</option>
+              <option value="F4">Kertas F4 / Folio (215 x 330 mm)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Rumus Otomatis Nilai Rapor</label>
+            <input type="text" value="Rata-rata (Rata Nilai Harian + Nilai Sumatif)" readonly style="background:#f8fafc; font-weight:600;">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Export Rapor Per Siswa</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Pilih Siswa</label>
+            <select id="exp-siswa"></select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="downloadRapor('siswa', 'pdf')">Export PDF</button>
+            <button class="btn btn-primary" onclick="downloadRapor('siswa', 'docx')">Export Word (.docx)</button>
+            <button class="btn btn-success" onclick="downloadRapor('siswa', 'xlsx')">Export Excel (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Export Rapor Satu Kelas Penuh</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Pilih Kelas</label>
+            <select id="exp-kelas-rapor"></select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="downloadRapor('kelas', 'pdf')">Export PDF 1 Kelas</button>
+            <button class="btn btn-primary" onclick="downloadRapor('kelas', 'docx')">Export Word 1 Kelas</button>
+            <button class="btn btn-success" onclick="downloadRapor('kelas', 'xlsx')">Export Excel 1 Kelas</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Export Daftar Kumpulan Nilai (DKN) Satu Kelas</div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Memuat rekap nilai rapor seluruh mata pelajaran dalam 1 kelas pada sumatif terpilih beserta total nilai, rata-rata, peringkat kelas, dan rekap kehadiran.</p>
+        <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="form-group" style="min-width:220px;">
+            <label>Pilih Kelas untuk DKN</label>
+            <select id="exp-kelas-dkn"></select>
+          </div>
+          <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="downloadDkn('pdf')">Export DKN (PDF)</button>
+          <button class="btn btn-primary" onclick="downloadDkn('docx')">Export DKN (Word)</button>
+          <button class="btn btn-success" onclick="downloadDkn('xlsx')">Export DKN (Excel)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. BACKUP & PULIHKAN -->
+    <div id="sec-backup" class="section">
+      <div class="card">
+        <div class="card-title">Status Penyimpanan Database Lokal</div>
+        <div class="grid-3">
+          <div class="stat-box"><div class="num" id="bak-size" style="font-size:20px;">0 KB</div><div class="lbl">Ukuran Database Aktif</div></div>
+          <div class="stat-box"><div class="num" id="bak-mtime" style="font-size:16px;">-</div><div class="lbl">Terakhir Diperbarui</div></div>
+          <div class="stat-box"><div class="num" id="bak-summary" style="font-size:16px;">-</div><div class="lbl">Ringkasan Data Tersimpan</div></div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:10px;">Lokasi file database: <code id="bak-path">-</code></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Cadangkan Data (Backup Lengkap)</div>
+          <p style="font-size:13px; color:#334155; line-height:1.5; margin-bottom:14px;">
+            Unduh seluruh database aplikasi (Data Sekolah, Logo Sekolah, Guru, Siswa, Mapel, CP/ATP, Nilai Harian, Sumatif, Ekskul, Kokurikuler, dan Absensi) ke dalam satu file arsip <b>.ZIP</b> untuk disimpan di Flashdisk atau Google Drive.
+          </p>
+          <a href="/api/backup/download" class="btn btn-primary">Download File Backup (.ZIP)</a>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Pulihkan Data (Restore dari File Backup)</div>
+          <p style="font-size:13px; color:#334155; line-height:1.5; margin-bottom:10px;">
+            Pilih file <code>Backup_RAPOR_SMP_AFGO_xxxx.zip</code> untuk memulihkan data. Sistem akan otomatis membuat salinan pengaman sebelum menimpa data saat ini.
+          </p>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="restore-file" accept=".zip">
+            <button class="btn btn-success" onclick="doRestore()">Pulihkan Data Sekarang</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#fecaca;">
+        <div class="card-title" style="color:var(--danger);">Reset Data Awal (Tahun Pelajaran Baru)</div>
+        <p style="font-size:12.5px; color:#475569; margin-bottom:10px;">
+          Mengosongkan seluruh data untuk memulai dari awal. Sistem tetap menyimpan cadangan otomatis sebelum menghapus data lama.
+        </p>
+        <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="doResetData()">Reset Seluruh Data</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let cacheMapels = [];
+let cacheGurus = [];
+let cacheSiswas = [];
+let cacheKokus = [];
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
+
+function showSec(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('page-title').textContent = el.textContent;
+  }
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'sekolah') loadSekolah();
+  if (id === 'guru') loadGuru();
+  if (id === 'siswa') loadSiswa();
+  if (id === 'mapel') { loadGuru().then(loadMapel); }
+  if (id === 'ekskul') loadEkskul();
+  if (id === 'kokurikuler') { loadMapel().then(loadKokurikuler); }
+  if (id === 'cp_atp') { loadMapel().then(loadCpAtp); }
+  if (id === 'kktp') loadKktp();
+  if (id === 'nilai_harian') { loadMapel().then(() => { loadSiswa(); onNhMapelChange(); }); }
+  if (id === 'nilai_ekskul') { loadSiswa(); loadEkskul(); loadNilaiEkskul(); }
+  if (id === 'nilai_koku') { loadSiswa(); loadKokurikuler().then(() => { onNkKokuChange(); loadNilaiKoku(); }); }
+  if (id === 'nilai_sumatif') { loadMapel().then(loadSumatifGrid); }
+  if (id === 'absensi') { loadDashboard().then(loadAbsensiGrid); }
+  if (id === 'cetak') { loadDashboard(); loadSiswa(); }
+  if (id === 'backup') loadBackupInfo();
+}
+
+async function loadDashboard() {
+  const r = await fetch('/api/dashboard');
+  const d = await r.json();
+  document.getElementById('prog-label').textContent = d.progres_persen + '% Lengkap';
+  const bar = document.getElementById('prog-bar');
+  bar.style.width = d.progres_persen + '%';
+  bar.textContent = d.progres_persen + '%';
+
+  document.getElementById('st-guru').textContent = d.stats.guru;
+  document.getElementById('st-siswa').textContent = d.stats.siswa;
+  document.getElementById('st-mapel').textContent = d.stats.mapel;
+  document.getElementById('st-cp').textContent = d.stats.cp_atp;
+  document.getElementById('st-ekskul').textContent = d.stats.ekskul;
+  document.getElementById('st-koku').textContent = d.stats.kokurikuler;
+  document.getElementById('st-nh').textContent = d.stats.nilai_harian;
+  document.getElementById('st-ns').textContent = d.stats.nilai_sumatif;
+
+  const list = document.getElementById('belum-lengkap-list');
+  if (!d.belum_lengkap.length) {
+    list.innerHTML = '<div style="padding:12px; background:#dcfce7; color:#15803d; border-radius:8px; font-weight:600;">Semua komponen utama sudah lengkap! Rapor dan DKN siap dicetak.</div>';
+  } else {
+    list.innerHTML = d.belum_lengkap.map(item => `
+      <div class="alert-item">
+        <div><span class="badge">${item.kategori}</span> &nbsp;${item.pesan}</div>
+        <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="showSec('${item.menu}')">Lengkapi</button>
+      </div>
+    `).join('');
+  }
+
+  // Isi dropdown kelas
+  const kelasOpts = d.stats.kelas.map(k => `<option value="${k}">${k}</option>`).join('');
+  document.getElementById('abs-kelas').innerHTML = '<option value="">Semua Kelas</option>' + kelasOpts;
+  document.getElementById('exp-kelas-rapor').innerHTML = kelasOpts || '<option value="">Belum ada kelas</option>';
+  document.getElementById('exp-kelas-dkn').innerHTML = kelasOpts || '<option value="">Belum ada kelas</option>';
+}
+
+// 1. Sekolah
+async function loadSekolah() {
+  const r = await fetch('/api/sekolah');
+  const s = await r.json();
+  document.getElementById('sek-nama').value = s.nama_sekolah || '';
+  document.getElementById('sek-npsn').value = s.npsn || '';
+  document.getElementById('sek-nss').value = s.nss || '';
+  document.getElementById('sek-akreditasi').value = s.akreditasi || '';
+  document.getElementById('sek-tp').value = s.tahun_pelajaran || '';
+  document.getElementById('sek-web').value = s.website || '';
+  document.getElementById('sek-telp').value = s.no_telp || '';
+  document.getElementById('sek-kota').value = s.kota || '';
+  document.getElementById('sek-tgl').value = s.tanggal_rapor || '';
+  document.getElementById('sek-alamat').value = s.alamat || '';
+  const prev = document.getElementById('sek-logo-preview');
+  if (s.logo_path) {
+    prev.src = '/uploads/' + s.logo_path + '?t=' + Date.now();
+    prev.style.display = 'inline-block';
+  }
+}
+
+async function saveSekolah(e) {
+  e.preventDefault();
+  const fd = new FormData(document.getElementById('form-sekolah'));
+  const r = await fetch('/api/sekolah', { method: 'POST', body: fd });
+  const res = await r.json();
+  toast(res.message || 'Tersimpan!');
+  loadSekolah();
+}
+
+// 2. Guru
+async function loadGuru() {
+  const r = await fetch('/api/guru');
+  cacheGurus = await r.json();
+  document.getElementById('tbl-guru').innerHTML = cacheGurus.map((g, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${g.nama}</b></td><td>${g.jabatan}</td><td>${g.wali_kelas || '-'}</td><td>${g.nip}</td><td>${g.nuptk}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/guru/${g.id}', loadGuru)">Hapus</button></td>
+    </tr>
+  `).join('');
+  document.getElementById('m-guru').innerHTML = '<option value="">-- Pilih Guru --</option>' +
+    cacheGurus.map(g => `<option value="${g.id}">${g.nama}</option>`).join('');
+}
+
+async function addGuru() {
+  const jabs = Array.from(document.querySelectorAll('.g-jab:checked')).map(c => c.value);
+  const nama = document.getElementById('g-nama').value.trim();
+  if (!nama) return alert('Nama guru wajib diisi!');
+  await fetch('/api/guru', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      nama, jabatan: jabs.join(', ') || 'Guru Mapel',
+      wali_kelas: document.getElementById('g-walikelas').value.trim(),
+      nip: document.getElementById('g-nip').value.trim() || '-',
+      nuptk: document.getElementById('g-nuptk').value.trim() || '-'
+    })
+  });
+  document.getElementById('g-nama').value = '';
+  toast('Data guru berhasil disimpan!');
+  loadGuru();
+}
+
+// 3. Siswa
+async function loadSiswa() {
+  const r = await fetch('/api/siswa');
+  cacheSiswas = await r.json();
+  document.getElementById('tbl-siswa').innerHTML = cacheSiswas.map((s, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${s.nama}</b></td><td>${s.nis}</td><td>${s.nisn}</td><td>${s.kelas}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/siswa/${s.id}', loadSiswa)">Hapus</button></td>
+    </tr>
+  `).join('');
+  const sOpts = cacheSiswas.map(s => `<option value="${s.id}">${s.nama} (${s.kelas})</option>`).join('');
+  document.getElementById('nh-siswa').innerHTML = sOpts;
+  document.getElementById('nek-siswa').innerHTML = sOpts;
+  document.getElementById('nk-siswa').innerHTML = sOpts;
+  document.getElementById('exp-siswa').innerHTML = sOpts;
+}
+
+async function addSiswa() {
+  const nama = document.getElementById('s-nama').value.trim();
+  const kelas = document.getElementById('s-kelas').value.trim();
+  if (!nama || !kelas) return alert('Nama siswa dan kelas wajib diisi!');
+  await fetch('/api/siswa', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      nama, nis: document.getElementById('s-nis').value.trim(),
+      nisn: document.getElementById('s-nisn').value.trim(), kelas
+    })
+  });
+  document.getElementById('s-nama').value = '';
+  toast('Data siswa berhasil disimpan!');
+  loadSiswa();
+}
+
+// 4. Mapel
+async function loadMapel() {
+  const r = await fetch('/api/mapel');
+  cacheMapels = await r.json();
+  document.getElementById('tbl-mapel').innerHTML = cacheMapels.map((m, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${m.nama_mapel}</b></td><td>${m.kelas}</td><td>${m.nama_guru}</td><td>${m.jam_per_minggu} JP</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/mapel/${m.id}', loadMapel)">Hapus</button></td>
+    </tr>
+  `).join('');
+  const mOpts = cacheMapels.map(m => `<option value="${m.id}" data-guru="${m.nama_guru}" data-nama="${m.nama_mapel}">${m.nama_mapel} - Kelas ${m.kelas}</option>`).join('');
+  document.getElementById('k-mapel').innerHTML = mOpts;
+  document.getElementById('cp-mapel').innerHTML = mOpts;
+  document.getElementById('nh-mapel').innerHTML = mOpts;
+  document.getElementById('ns-mapel').innerHTML = mOpts;
+  syncKokuGuru();
+  syncCpGuru();
+}
+
+async function addMapel() {
+  const nama_mapel = document.getElementById('m-nama').value.trim();
+  const kelas = document.getElementById('m-kelas').value.trim();
+  if (!nama_mapel || !kelas) return alert('Nama mapel dan kelas wajib diisi!');
+  await fetch('/api/mapel', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      nama_mapel, kelas,
+      guru_id: document.getElementById('m-guru').value || null,
+      jam_per_minggu: document.getElementById('m-jam').value || 2
+    })
+  });
+  document.getElementById('m-nama').value = '';
+  toast('Pengampu mapel tersimpan!');
+  loadMapel();
+}
+
+// 5. Ekskul
+async function loadEkskul() {
+  const r = await fetch('/api/ekskul');
+  const rows = await r.json();
+  document.getElementById('tbl-ekskul').innerHTML = rows.map((e, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${e.nama_ekskul}</b></td><td>${e.pembina}</td><td>${e.kegiatan}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/ekskul/${e.id}', loadEkskul)">Hapus</button></td>
+    </tr>
+  `).join('');
+  document.getElementById('nek-ekskul').innerHTML = rows.map(e => `<option value="${e.id}">${e.nama_ekskul}</option>`).join('');
+}
+
+async function addEkskul() {
+  const nama_ekskul = document.getElementById('e-nama').value.trim();
+  if (!nama_ekskul) return alert('Nama ekstrakurikuler wajib diisi!');
+  await fetch('/api/ekskul', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      nama_ekskul, pembina: document.getElementById('e-pembina').value.trim(),
+      kegiatan: document.getElementById('e-kegiatan').value.trim()
+    })
+  });
+  document.getElementById('e-nama').value = '';
+  toast('Ekstrakurikuler tersimpan!');
+  loadEkskul();
+}
+
+// 6. Kokurikuler
+function syncKokuGuru() {
+  const sel = document.getElementById('k-mapel');
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('k-guru').value = opt ? (opt.dataset.guru || '-') : '-';
+}
+
+async function loadKokurikuler() {
+  const r = await fetch('/api/kokurikuler');
+  cacheKokus = await r.json();
+  document.getElementById('tbl-koku').innerHTML = cacheKokus.map((k, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${k.bidang_mapel}</b></td><td>${k.guru_pengampu}</td><td>${k.kegiatan}</td><td>${k.dimensi}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/kokurikuler/${k.id}', loadKokurikuler)">Hapus</button></td>
+    </tr>
+  `).join('');
+  document.getElementById('nk-koku').innerHTML = cacheKokus.map(k => `<option value="${k.id}">${k.bidang_mapel} - ${k.kegiatan}</option>`).join('');
+}
+
+async function addKokurikuler() {
+  const sel = document.getElementById('k-mapel');
+  const opt = sel.options[sel.selectedIndex];
+  const dimensi = document.getElementById('k-dimensi').value.trim();
+  if (!opt || !dimensi) return alert('Pilih mapel dan isi dimensi kokurikuler!');
+  await fetch('/api/kokurikuler', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      mapel_id: sel.value, bidang_mapel: opt.dataset.nama,
+      guru_pengampu: document.getElementById('k-guru').value,
+      kegiatan: document.getElementById('k-kegiatan').value.trim(), dimensi
+    })
+  });
+  document.getElementById('k-dimensi').value = '';
+  toast('Kegiatan kokurikuler tersimpan!');
+  loadKokurikuler();
+}
+
+// 7. CP & ATP
+function syncCpGuru() {
+  const sel = document.getElementById('cp-mapel');
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('cp-guru').value = opt ? (opt.dataset.guru || '-') : '-';
+}
+
+async function loadCpAtp() {
+  const r = await fetch('/api/cp_atp');
+  const rows = await r.json();
+  document.getElementById('tbl-cp').innerHTML = rows.map((c, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${c.nama_mapel}</b> (${c.kelas})</td><td>${c.nama_guru}</td><td>${c.bab}</td>
+      <td>${c.cp}</td><td>${c.atp}</td><td>${c.kktp}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/cp_atp/${c.id}', loadCpAtp)">Hapus</button></td>
+    </tr>
+  `).join('');
+}
+
+async function addCpAtp() {
+  const mapel_id = document.getElementById('cp-mapel').value;
+  const bab = document.getElementById('cp-bab').value.trim();
+  const cp = document.getElementById('cp-text').value.trim();
+  const atp = document.getElementById('cp-atp-text').value.trim();
+  if (!mapel_id || !bab || !cp) return alert('Mapel, Bab, dan CP wajib diisi!');
+  await fetch('/api/cp_atp', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ mapel_id, bab, cp, atp })
+  });
+  document.getElementById('cp-text').value = '';
+  document.getElementById('cp-atp-text').value = '';
+  toast('CP & ATP berhasil ditambahkan!');
+  loadCpAtp();
+}
+
+// 8. KKTP
+async function loadKktp() {
+  const r = await fetch('/api/cp_atp');
+  const rows = await r.json();
+  document.getElementById('tbl-kktp').innerHTML = rows.map((c, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${c.nama_mapel}</b> (${c.kelas})</td><td>${c.bab}</td><td>${c.cp}</td><td>${c.atp}</td>
+      <td><input type="number" id="kktp-val-${c.id}" value="${c.kktp}" min="1" max="100" style="width:80px;"></td>
+      <td><button class="btn btn-primary" onclick="saveKktp(${c.id})">Simpan</button></td>
+    </tr>
+  `).join('');
+}
+
+async function saveKktp(cid) {
+  const kktp = document.getElementById('kktp-val-' + cid).value;
+  await fetch(`/api/cp_atp/${cid}/kktp`, {
+    method: 'PUT', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ kktp })
+  });
+  toast('KKTP diperbarui!');
+}
+
+// 9. Nilai Harian
+async function onNhMapelChange() {
+  const sel = document.getElementById('nh-mapel');
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('nh-guru').value = opt ? (opt.dataset.guru || '-') : '-';
+  if (!sel.value) return;
+  const r = await fetch('/api/cp_atp?mapel_id=' + sel.value);
+  const cps = await r.json();
+  document.getElementById('nh-cp').innerHTML = cps.map(c => `<option value="${c.id}">${c.bab} - ${c.cp.substring(0,55)}...</option>`).join('');
+  loadNilaiHarian();
+}
+
+async function loadNilaiHarian() {
+  const mid = document.getElementById('nh-mapel').value;
+  const r = await fetch('/api/nilai_harian' + (mid ? '?mapel_id=' + mid : ''));
+  const data = await r.json();
+  document.getElementById('tbl-nh-avg').innerHTML = data.averages.map(a => `
+    <tr><td><b>${a.nama_siswa}</b></td><td>${a.jumlah_nilai} nilai</td><td><span class="badge">${a.rata_rata}</span></td></tr>
+  `).join('');
+  document.getElementById('tbl-nh').innerHTML = data.items.map(n => `
+    <tr>
+      <td>${n.nama_siswa}</td><td>${n.bab}</td><td>${n.keterangan}</td><td><b>${n.nilai}</b></td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/nilai_harian/${n.id}', loadNilaiHarian)">Hapus</button></td>
+    </tr>
+  `).join('');
+}
+
+async function addNilaiHarian() {
+  const mapel_id = document.getElementById('nh-mapel').value;
+  const cp_id = document.getElementById('nh-cp').value;
+  const siswa_id = document.getElementById('nh-siswa').value;
+  const nilai = document.getElementById('nh-val').value;
+  if (!mapel_id || !cp_id || !siswa_id || nilai === '') return alert('Lengkapi pilihan mapel, CP, siswa, dan nilai!');
+  await fetch('/api/nilai_harian', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      mapel_id, cp_id, siswa_id,
+      keterangan: document.getElementById('nh-ket').value.trim() || 'NH 1',
+      nilai
+    })
+  });
+  document.getElementById('nh-val').value = '';
+  toast('Nilai harian disimpan & rata-rata diperbarui!');
+  loadNilaiHarian();
+}
+
+// 10. Nilai Ekskul
+async function loadNilaiEkskul() {
+  const r = await fetch('/api/nilai_ekskul');
+  const rows = await r.json();
+  document.getElementById('tbl-nek').innerHTML = rows.map((n, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${n.nama_siswa}</b> (${n.kelas})</td><td>${n.nama_ekskul}</td><td>${n.nilai}</td><td>${n.deskripsi}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/nilai_ekskul/${n.id}', loadNilaiEkskul)">Hapus</button></td>
+    </tr>
+  `).join('');
+}
+
+async function addNilaiEkskul() {
+  await fetch('/api/nilai_ekskul', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      siswa_id: document.getElementById('nek-siswa').value,
+      ekskul_id: document.getElementById('nek-ekskul').value,
+      nilai: document.getElementById('nek-nilai').value.trim(),
+      deskripsi: document.getElementById('nek-desk').value.trim()
+    })
+  });
+  document.getElementById('nek-desk').value = '';
+  toast('Nilai ekstrakurikuler tersimpan!');
+  loadNilaiEkskul();
+}
+
+// 11. Nilai Kokurikuler
+function onNkKokuChange() {
+  const kid = document.getElementById('nk-koku').value;
+  const k = cacheKokus.find(x => String(x.id) === String(kid));
+  document.getElementById('nk-guru').value = k ? k.guru_pengampu : '-';
+  const dims = k ? k.dimensi.split('|').map(s => s.trim()).filter(Boolean) : [];
+  document.getElementById('nk-dimensi').innerHTML = dims.map(d => `<option value="${d}">${d}</option>`).join('');
+}
+
+async function loadNilaiKoku() {
+  const r = await fetch('/api/nilai_kokurikuler');
+  const rows = await r.json();
+  document.getElementById('tbl-nk').innerHTML = rows.map((n, i) => `
+    <tr>
+      <td>${i+1}</td><td><b>${n.nama_siswa}</b></td><td>${n.bidang_mapel}</td><td>${n.dimensi}</td><td>${n.nilai}</td><td>${n.deskripsi}</td>
+      <td><button class="btn btn-danger" onclick="delItem('/api/nilai_kokurikuler/${n.id}', loadNilaiKoku)">Hapus</button></td>
+    </tr>
+  `).join('');
+}
+
+async function addNilaiKoku() {
+  await fetch('/api/nilai_kokurikuler', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      siswa_id: document.getElementById('nk-siswa').value,
+      kokurikuler_id: document.getElementById('nk-koku').value,
+      dimensi: document.getElementById('nk-dimensi').value,
+      nilai: document.getElementById('nk-nilai').value.trim(),
+      deskripsi: document.getElementById('nk-desk').value.trim()
+    })
+  });
+  document.getElementById('nk-desk').value = '';
+  toast('Nilai kokurikuler tersimpan!');
+  loadNilaiKoku();
+}
+
+// 12. Nilai Sumatif
+async function loadSumatifGrid() {
+  const mid = document.getElementById('ns-mapel').value;
+  if (!mid) return;
+  const r = await fetch('/api/nilai_sumatif?mapel_id=' + mid);
+  const rows = await r.json();
+  document.getElementById('tbl-ns').innerHTML = rows.map((s, i) => `
+    <tr data-sid="${s.siswa_id}">
+      <td>${i+1}</td><td>${s.nis}</td><td><b>${s.nama_siswa}</b></td>
+      <td><span class="badge">${s.rata_harian ?? '-'}</span></td>
+      <td><input type="number" class="ns-sts-g" value="${s.sts_ganjil ?? ''}" min="0" max="100" style="width:72px;"></td>
+      <td><input type="number" class="ns-sas-g" value="${s.sas_ganjil ?? ''}" min="0" max="100" style="width:72px;"></td>
+      <td><input type="number" class="ns-sts-p" value="${s.sts_genap ?? ''}" min="0" max="100" style="width:72px;"></td>
+      <td><input type="number" class="ns-sas-p" value="${s.sas_genap ?? ''}" min="0" max="100" style="width:72px;"></td>
+      <td><input type="number" class="ns-sat" value="${s.sat ?? ''}" min="0" max="100" style="width:72px;"></td>
+    </tr>
+  `).join('');
+}
+
+async function saveSumatifGrid() {
+  const mid = document.getElementById('ns-mapel').value;
+  const payload = Array.from(document.querySelectorAll('#tbl-ns tr')).map(tr => ({
+    siswa_id: tr.dataset.sid,
+    mapel_id: mid,
+    sts_ganjil: tr.querySelector('.ns-sts-g').value,
+    sas_ganjil: tr.querySelector('.ns-sas-g').value,
+    sts_genap: tr.querySelector('.ns-sts-p').value,
+    sas_genap: tr.querySelector('.ns-sas-p').value,
+    sat: tr.querySelector('.ns-sat').value
+  }));
+  await fetch('/api/nilai_sumatif', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  toast('Semua nilai sumatif berhasil disimpan!');
+}
+
+// 13. Absensi
+async function loadAbsensiGrid() {
+  const kls = document.getElementById('abs-kelas').value;
+  const r = await fetch('/api/absensi' + (kls ? '?kelas=' + encodeURIComponent(kls) : ''));
+  const rows = await r.json();
+  document.getElementById('tbl-abs').innerHTML = rows.map((a, i) => `
+    <tr data-sid="${a.siswa_id}">
+      <td>${i+1}</td><td><b>${a.nama_siswa}</b></td><td>${a.kelas}</td>
+      <td><input type="number" class="ab-hadir" value="${a.hadir}" min="0" style="width:68px;"></td>
+      <td><input type="number" class="ab-ijin" value="${a.ijin}" min="0" style="width:68px;"></td>
+      <td><input type="number" class="ab-sakit" value="${a.sakit}" min="0" style="width:68px;"></td>
+      <td><input type="number" class="ab-alpha" value="${a.alpha}" min="0" style="width:68px;"></td>
+      <td><input type="text" class="ab-kep" value="${a.keputusan}" style="width:190px;"></td>
+    </tr>
+  `).join('');
+}
+
+async function saveAbsensiGrid() {
+  const payload = Array.from(document.querySelectorAll('#tbl-abs tr')).map(tr => ({
+    siswa_id: tr.dataset.sid,
+    hadir: tr.querySelector('.ab-hadir').value,
+    ijin: tr.querySelector('.ab-ijin').value,
+    sakit: tr.querySelector('.ab-sakit').value,
+    alpha: tr.querySelector('.ab-alpha').value,
+    keputusan: tr.querySelector('.ab-kep').value
+  }));
+  await fetch('/api/absensi', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  toast('Data absensi berhasil disimpan!');
+}
+
+// 14. Export Rapor & DKN
+function downloadRapor(mode, format) {
+  const sumatif = document.getElementById('exp-sumatif').value;
+  const paper = document.getElementById('exp-paper').value;
+  if (mode === 'siswa') {
+    const sid = document.getElementById('exp-siswa').value;
+    if (!sid) return alert('Pilih siswa terlebih dahulu!');
+    window.location.href = `/api/export/rapor?mode=siswa&siswa_id=${sid}&format=${format}&paper=${paper}&sumatif=${sumatif}`;
+  } else {
+    const kelas = document.getElementById('exp-kelas-rapor').value;
+    if (!kelas) return alert('Pilih kelas terlebih dahulu!');
+    window.location.href = `/api/export/rapor?mode=kelas&kelas=${encodeURIComponent(kelas)}&format=${format}&paper=${paper}&sumatif=${sumatif}`;
+  }
+}
+
+function downloadDkn(format) {
+  const sumatif = document.getElementById('exp-sumatif').value;
+  const paper = document.getElementById('exp-paper').value;
+  const kelas = document.getElementById('exp-kelas-dkn').value;
+  if (!kelas) return alert('Pilih kelas terlebih dahulu!');
+  window.location.href = `/api/export/dkn?kelas=${encodeURIComponent(kelas)}&format=${format}&paper=${paper}&sumatif=${sumatif}`;
+}
+
+// 15. Backup & Pulihkan
+async function loadBackupInfo() {
+  const r = await fetch('/api/backup/info');
+  const info = await r.json();
+  document.getElementById('bak-size').textContent = info.db_size_kb + ' KB';
+  document.getElementById('bak-mtime').textContent = info.last_modified;
+  document.getElementById('bak-path').textContent = info.db_path;
+  document.getElementById('bak-summary').textContent =
+    `${info.counts.guru} Guru | ${info.counts.siswa} Siswa | ${info.counts.mapel} Mapel`;
+}
+
+async function doRestore() {
+  const inp = document.getElementById('restore-file');
+  if (!inp.files.length) return alert('Pilih file backup (.zip) terlebih dahulu!');
+  if (!confirm('Apakah Anda yakin ingin memulihkan data dari file backup ini? Data saat ini akan dicadangkan otomatis terlebih dahulu sebelum ditimpa.')) return;
+  const fd = new FormData();
+  fd.append('file', inp.files[0]);
+  const r = await fetch('/api/backup/restore', { method: 'POST', body: fd });
+  const res = await r.json();
+  if (res.error) return alert('Gagal memulihkan data: ' + res.error);
+  inp.value = '';
+  toast(res.message);
+  loadBackupInfo();
+  loadDashboard();
+}
+
+async function doResetData() {
+  if (!confirm('PERINGATAN: Seluruh data akan dikosongkan ke kondisi awal (cadangan otomatis akan dibuat). Lanjutkan?')) return;
+  const r = await fetch('/api/backup/reset', { method: 'POST' });
+  const res = await r.json();
+  if (res.error) return alert('Gagal reset: ' + res.error);
+  toast(res.message);
+  loadBackupInfo();
+  loadDashboard();
+}
+
+// Helpers Umum
+async function delItem(url, cb) {
+  if (!confirm('Hapus data ini?')) return;
+  await fetch(url, { method: 'DELETE' });
+  toast('Data dihapus.');
+  cb();
+}
+
+async function uploadImport(key, inputId, cb) {
+  const inp = document.getElementById(inputId);
+  if (!inp.files.length) return alert('Pilih file Excel (.xlsx) terlebih dahulu!');
+  const fd = new FormData();
+  fd.append('file', inp.files[0]);
+  const r = await fetch('/api/import/' + key, { method: 'POST', body: fd });
+  const res = await r.json();
+  if (res.error) return alert('Gagal impor: ' + res.error);
+  inp.value = '';
+  toast(res.message);
+  cb();
+}
+
+window.onload = loadDashboard;
+</script>
+</body>
+</html>
