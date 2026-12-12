@@ -1,0 +1,48 @@
+
+name: Build RAPOR SMP AFGO for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "master"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build standalone EXE
+        shell: cmd
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed ^
+            --name "RAPOR_SMP_AFGO" ^
+            --icon "icon_afgo.ico" ^
+            --add-data "templates;templates" ^
+            --collect-all reportlab ^
+            app.py
+
+      - name: Create installer with Inno Setup
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2.5
+        with:
+          path: installer_afgo.iss
+          options: /O+
+
+      - name: Upload Windows EXE and installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAPOR-SMP-AFGO-WINDOWS
+          path: |
+            dist/RAPOR_SMP_AFGO.exe
+            Output_Installer/Setup_RAPOR_SMP_AFGO.exe
