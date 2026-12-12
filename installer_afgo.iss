@@ -12,8 +12,7 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 
-[Languages]
-Name: "indonesian"; MessagesFile: "compiler:Languages\Indonesian.isl"
+
 
 [Tasks]
 Name: "desktopicon"; Description: "Buat ikon pintasan di Desktop"; GroupDescription: "Ikon Tambahan:"
